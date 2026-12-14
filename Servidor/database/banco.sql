@@ -1,0 +1,25 @@
+
+CREATE DATABASE IF NOT EXISTS barbearia_abobrinha CHARACTER SET utf8mb4;
+USE barbearia_abobrinha;
+
+CREATE TABLE IF NOT EXISTS clientes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    telefone VARCHAR(15) NOT NULL UNIQUE,
+    email VARCHAR(120) NOT NULL,
+    data_nascimento DATE NOT NULL,
+    problema_quimico VARCHAR(150) NOT NULL DEFAULT 'Nenhum'
+);
+
+CREATE TABLE IF NOT EXISTS servicos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL UNIQUE,
+    preco DECIMAL(8,2) NOT NULL CHECK (preco > 0)
+);
+
+CREATE TABLE IF NOT EXISTS fila_espera (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_cliente INT NOT NULL UNIQUE,   
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_cliente) REFERENCES clientes(id) ON DELETE CASCADE
+);
