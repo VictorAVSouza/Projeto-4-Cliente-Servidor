@@ -1,52 +1,25 @@
-from datetime import date, datetime
-
-# Model Serviço
-
-def apenas_digitos(telefone):
-    return "".join(c for c in telefone if c.isdigit())
 
 
-def validar_telefone(telefone):
-    digitos = apenas_digitos(telefone)
-    if len(digitos) < 8 or len(digitos) > 15:
-        return "Telefone inválido. Digite de 8 a 15 números, com DDD."
-    return None
+
+def converter_preco(texto): #converte '25,50' em 25.5, (dá ValueError) se estiver errada
+    preco = round(float(texto.replace(",", ".")), 2)   # arredonda antes: 0,001 vira 0
+    if not 0 < preco <= 999999.99:
+        raise ValueError("preço fora do limite")
+    return preco
 
 
-def converter_data(texto):
-    data = datetime.strptime(texto, "%d/%m/%Y").date()
-    if data > date.today():
-        raise ValueError("data no futuro")
-    return data
+def texto_preco(preco): #coloca vírgula e duas casas decimais
+    return f"{preco:.2f}".replace(".", ",")
 
 
-def calcular_idade(nascimento):
-    hoje = date.today()
-    idade = hoje.year - nascimento.year
-    if (hoje.month, hoje.day) < (nascimento.month, nascimento.day):
-        idade -= 1
-    return idade
-
-
-def tipo_cliente(nascimento):
-    if calcular_idade(nascimento) >= 18:
-        return "Adulto"
-    return "Menor de idade"
-
-
-def validar_cliente(nome, telefone, email, nascimento, problema):
+def validar_servico(nome, preco): #bloco com exceção / none se der certo
     if nome == "" or len(nome) > 100:
         return "O nome não pode ficar vazio nem passar de 100 letras."
-    mensagem = validar_telefone(telefone)
-    if mensagem is not None:
-        return mensagem
-    if "@" not in email or "." not in email or len(email) > 120:
-        return "Digite um e-mail válido. Exemplo: nome@exemplo.com"
     try:
-        converter_data(nascimento)
+        converter_preco(preco)
     except ValueError:
-        return "Data inválida. Use dd/mm/aaaa e não use data no futuro."
-    if len(problema) > 150:
-        return "O problema com produto químico aceita no máximo 150 letras."
+        return "Preço inválido. Use um valor maior que zero. Exemplo: 25,50"
     return None
+
+
 
