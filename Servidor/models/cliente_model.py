@@ -1,7 +1,5 @@
 from datetime import date, datetime
 
-# Modelssss Cliente
-
 def apenas_digitos(telefone):
     return "".join(c for c in telefone if c.isdigit())
 
