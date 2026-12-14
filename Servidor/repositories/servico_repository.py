@@ -4,7 +4,6 @@ from database.conexao import conectar
 
 
 def listar():
-    """Devolve todos os clientes: uma lista de dicionários, em ordem alfabética."""
     sql = ("SELECT id, nome, telefone, email, data_nascimento, problema_quimico "
            "FROM clientes ORDER BY nome")
     conexao = conectar()
