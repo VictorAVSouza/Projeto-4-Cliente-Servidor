@@ -4,87 +4,57 @@ from database.conexao import conectar
 
 
 def listar():
-    sql = ("SELECT id, nome, telefone, email, data_nascimento, problema_quimico "
-           "FROM clientes ORDER BY nome")
     conexao = conectar()
     try:
         cursor = conexao.cursor(dictionary=True)
-        cursor.execute(sql)
+        cursor.execute("SELECT id, nome, preco FROM servicos ORDER BY id")
         return cursor.fetchall()
     finally:
         conexao.close()
 
 
-def buscar(termo):
-    sql = ("SELECT id, nome, telefone, email, data_nascimento, problema_quimico "
-           "FROM clientes WHERE nome LIKE %s OR telefone LIKE %s ORDER BY nome")
-    padrao = f"%{termo}%"   # só o VALOR da busca é montado aqui; o SQL continua com %s
+def buscar_por_id(id_servico):
     conexao = conectar()
     try:
         cursor = conexao.cursor(dictionary=True)
-        cursor.execute(sql, (padrao, padrao))
-        return cursor.fetchall()
-    finally:
-        conexao.close()
-
-
-def buscar_por_id(id_cliente):
-    sql = ("SELECT id, nome, telefone, email, data_nascimento, problema_quimico "
-           "FROM clientes WHERE id = %s")
-    conexao = conectar()
-    try:
-        cursor = conexao.cursor(dictionary=True)
-        cursor.execute(sql, (id_cliente,))
+        cursor.execute("SELECT id, nome, preco FROM servicos WHERE id = %s", (id_servico,))
         return cursor.fetchone()
     finally:
         conexao.close()
 
 
-def buscar_por_telefone(telefone):
-    sql = ("SELECT id, nome, telefone, email, data_nascimento, problema_quimico "
-           "FROM clientes WHERE telefone = %s")
-    conexao = conectar()
-    try:
-        cursor = conexao.cursor(dictionary=True)
-        cursor.execute(sql, (telefone,))
-        return cursor.fetchone()
-    finally:
-        conexao.close()
-
-def adicionar(nome, telefone, email, nascimento, problema):
-    sql = ("INSERT INTO clientes (nome, telefone, email, data_nascimento, problema_quimico) "
-           "VALUES (%s, %s, %s, %s, %s)")
+def adicionar(nome, preco):
     conexao = conectar()
     try:
         cursor = conexao.cursor()
-        cursor.execute(sql, (nome, telefone, email, nascimento, problema))
+        cursor.execute("INSERT INTO servicos (nome, preco) VALUES (%s, %s)", (nome, preco))
         conexao.commit()
         return True
-    except IntegrityError:   # telefone repetido
-        return False
-    finally:
-        conexao.close()
-
-def atualizar(id_cliente, nome, telefone, email, nascimento, problema):
-    sql = ("UPDATE clientes SET nome = %s, telefone = %s, email = %s, "
-           "data_nascimento = %s, problema_quimico = %s WHERE id = %s")
-    conexao = conectar()
-    try:
-        cursor = conexao.cursor()
-        cursor.execute(sql, (nome, telefone, email, nascimento, problema, id_cliente))
-        conexao.commit()
-        return True
-    except IntegrityError:   # telefone repetido
+    except IntegrityError:   # nome repetido
         return False
     finally:
         conexao.close()
 
 
-def remover(id_cliente):
+def atualizar(id_servico, nome, preco):
     conexao = conectar()
     try:
         cursor = conexao.cursor()
-        cursor.execute("DELETE FROM clientes WHERE id = %s", (id_cliente,))
+        cursor.execute("UPDATE servicos SET nome = %s, preco = %s WHERE id = %s",
+                       (nome, preco, id_servico))
+        conexao.commit()
+        return True
+    except IntegrityError:   # nome repetido
+        return False
+    finally:
+        conexao.close()
+
+
+def remover(id_servico):
+    conexao = conectar()
+    try:
+        cursor = conexao.cursor()
+        cursor.execute("DELETE FROM servicos WHERE id = %s", (id_servico,))
         conexao.commit()
         return cursor.rowcount > 0
     finally:
